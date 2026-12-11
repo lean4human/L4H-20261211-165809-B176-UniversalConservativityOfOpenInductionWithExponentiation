@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The empty monomial denotes one and the empty polynomial denotes zero. The empty clause is true and the empty disjunction is false. Constant-only matrices are allowed.",
+      "clause": "ordered-semiring-language",
+      "conclusion": "The encoded evaluator represents all pure quantifier-free matrices up to equivalence and evaluates each encoded matrix as a pure formula in the same signature.",
+      "definitions": "The signature has zero, one, addition, multiplication, and non-strict order with logical equality. Each Boolean selects an atom type or the polarity of a literal as appropriate.",
+      "dependencies": "The polynomial interpretation uses the semiring laws. Propositional normalization into disjunctive normal form is applied to equality and non-strict order atoms.",
+      "hypotheses": "In every source model, commutative distributive arithmetic allows normalization to a finite sum of finite products. Negation, conjunction, and disjunction give the signed normal form.",
+      "nonvacuity": "For example, the code can express comparison of a variable with one, or equality of two variable products, with either literal polarity.",
+      "quantifiers": "Every matrix has finite syntax and can be interpreted under any assignment of its variable indices. Assignments on the unused indices have no effect.",
+      "scope_and_credit": "The notation in Section Two dot One of Kovalyov’s paper fixes the pure language for both conservativity claims.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every element is zero or at least one. In the order characterization an equal pair has a zero witness, and the strict rules apply only under their stated guards.",
+      "clause": "discretely-ordered-semiring",
+      "conclusion": "The model predicate gives exactly the semirings of Definitions Two dot One and Two dot Four, including the equivalence between order and the existence of an additive difference.",
+      "definitions": "The target defines strict order by non-strict order in the forward direction and failure in reverse. On a linear order this agrees with strict comparison in the paper.",
+      "dependencies": "Linearity and antisymmetry justify the strict order convention. The discrete order and additive difference laws follow the two axioms written out in Definition Two dot Four.",
+      "hypotheses": "The conjunction contains the seven algebra laws, four linear order laws, translation and positive multiplication laws, strict separation of zero and one, and the two discrete semiring axioms.",
+      "nonvacuity": "The natural numbers with their usual operations and order satisfy the full conjunction, including the additive difference condition whenever the left element is at most the right.",
+      "quantifiers": "The algebra and linear order laws quantify over the whole carrier. The last law requires an additive difference witness for each ordered pair.",
+      "scope_and_credit": "Kovalyov’s Definitions Two dot One and Two dot Four supply the algebra and order assumptions for the base and the reduct of every expanded model.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A formula may omit the induction variable or omit all parameters. Unused entries of a parameter assignment have no effect on the induction instance.",
+      "clause": "pure-open-induction",
+      "conclusion": "The two induction premises entail the instance at every element, and quantification over parameter assignments supplies the scheme’s universal parameter closure.",
+      "definitions": "For each fixed parameter assignment the predicate uses the encoded matrix with the induction variable replaced by the element under consideration.",
+      "dependencies": "The model predicate includes the source discretely ordered semiring axioms and uses the normal form interpretation for pure quantifier-free formulas.",
+      "hypotheses": "Induction requires the instance at zero and closure under adding one for every element. The same pure formula evaluator is used in all three theories.",
+      "nonvacuity": "Induction on the ordinary natural numbers validates every instance, including those with arbitrary choices for the finitely many parameters.",
+      "quantifiers": "Every coded quantifier-free formula and every parameter assignment is covered. Index zero is the induction variable, and successor indices are interpreted as parameters.",
+      "scope_and_credit": "Definition Two dot Five supplies this open induction scheme. The power symbol belongs to the expanded signature but does not appear in the induction matrices here.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The equations at exponent zero and exponent one are unconditional. The logarithm witness can be zero, and radicand zero is allowed under the root clause.",
+      "clause": "binary-power-axioms",
+      "conclusion": "The target keeps all six power identities, both strict monotonicity equivalences, and both witness clauses, with weak lower and strict upper bounds.",
+      "definitions": "Power is total and binary over the model carrier. The numeral two is the sum of one with one, and the strict order is the one defined from the model order.",
+      "dependencies": "The laws depend on the semiring operations, order, and the selected power operation. The first Bernoulli axiom is supplied separately by the order selection.",
+      "hypotheses": "Exponent monotonicity is guarded by base greater than one, base monotonicity by positive exponent. The logarithm witness requires positive input and the root witness requires positive exponent.",
+      "nonvacuity": "Ordinary natural power satisfies the identities and monotonicity clauses. Positive natural inputs have a base-two logarithm floor, and natural radicands have a root floor at each positive exponent.",
+      "quantifiers": "All free variables are universally closed. The logarithm bound has an exponent witness for each positive input, and the root bound has a base witness for each radicand and positive exponent.",
+      "scope_and_credit": "These are the first ten axioms in Kovalyov’s Definition Two dot Fourteen, including the two different existential witnesses.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero-index product is one and the upper endpoint contributes the full falling factorial. Equal positive bases are permitted, and the model exponent can be zero.",
+      "clause": "bernoulli-inequality",
+      "conclusion": "After multiplying by the degree factorial, the target places the positive part of the sum below the scaled left side plus the negative part of the sum. The coefficient weights and exponent offsets agree term by term.",
+      "definitions": "A pair records the positive and negative terms of a difference in the ordered difference ring. The falling factorial and the fixed power of the base difference use these signed products.",
+      "dependencies": "Discretely ordered semirings admit ordered difference rings. For each summand its factorial divides the degree factorial, and adding the fixed nonnegative offset to the exponent is valid in the semiring.",
+      "hypotheses": "The bases named y and z must be positive. The exponent x runs over the entire semiring, and the factorial of the fixed degree is a positive numeral.",
+      "nonvacuity": "Kovalyov explains that the odd-degree schemas admit induction in the power language. Ordinary natural powers and ordinary induction thus yield a model of the selected Bernoulli instances.",
+      "quantifiers": "For each selected standard positive degree, the implication is closed over all three carrier variables. The summation ranges from zero through the selected degree inclusive.",
+      "scope_and_credit": "Definition Two dot Thirteen states this Bernoulli schema in the expanded arithmetic language. The finite-fragment field inequality of Question Five dot Four has its own independent scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Degree one already belongs to the odd scheme, so its explicit inclusion changes no generalized models. Zero and the positive even degrees are outside the scheme.",
+      "clause": "extension-axiom-selection",
+      "conclusion": "The target requires conservativity for both selections. The inclusion of basic axioms in the generalized theory makes generalized conservativity imply basic conservativity.",
+      "definitions": "The basic theory combines the first Bernoulli axiom with the ten power axioms. The generalized theory retains those axioms and includes all odd-degree Bernoulli axioms.",
+      "dependencies": "This clause uses the source power and Bernoulli predicates and the common pure induction scheme stated earlier in the manuscript.",
+      "hypotheses": "Each conservativity implication assumes the same arithmetic reduct and the same power axioms before applying its own degree selector.",
+      "nonvacuity": "Both selectors include degree one. Ordinary natural powers supply a model of the generalized theory and therefore of the basic theory as well.",
+      "quantifiers": "The first conjunct selects the degree-one formula. The second takes degree one and every odd natural degree, with a separate universal closure for each selected degree.",
+      "scope_and_credit": "Definitions Two dot Fourteen and Two dot Fifteen give the two selections. Kovalyov explicitly names both extensions in the single Question Five dot Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty-prefix case is covered by a matrix independent of all assignments. All models have a nonempty carrier because the language includes the interpretations of zero and one.",
+      "clause": "universal-conservativity",
+      "conclusion": "Every open-induction model must validate the same closure. Thus the implication goes from expanded-theory consequence to base-theory consequence in each of the two conjuncts.",
+      "definitions": "A universal sentence is the universal closure of its finite pure matrix. The extension is interpreted through an arithmetic reduct equipped with a total power operation.",
+      "dependencies": "First-order soundness and completeness convert provability to model consequence. In each finite signature a failed consequence has a countable countermodel, representable on a small type by transport of structure.",
+      "hypotheses": "For a chosen matrix, every model satisfying the base theory, the power axioms, and the selected Bernoulli axioms validates its closure. This is assumed separately for each selection.",
+      "nonvacuity": "The base and both extensions admit ordinary natural-number models, and constant comparisons and variable comparisons give concrete examples of the sentence matrices under consideration.",
+      "quantifiers": "For every encoded finite matrix the antecedent quantifies over all models of the selected extension and all assignments, and the consequent quantifies over all base models and assignments.",
+      "scope_and_credit": "The question at the numbered anchor in Section Five is due to Konstantin Kovalyov. Jeřábek’s Example Four dot Nine motivates it and concerns a separate conservativity class.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "c5c37341e09b8aaf674f0e7e0a55792f9b36414033f5ba3ee0917e67d1bf2c78",
+  "repository": "lean4human/L4H-20261211-165809-B176-UniversalConservativityOfOpenInductionWithExponentiation",
+  "reviewer_operation": "site-review-mnFmJlVBrY8H1zoljQFkEVy7exeUQPSMI3Y30wX_x_M",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Question Five dot Two asks both universal-consequence implications in the ordered semiring language. The anchors cover the pure matrices, the complete discretely ordered semiring axioms, the parameter-closed induction scheme, all ten binary power laws, the signed Bernoulli formula, the two degree selections, and the implication from each extension to the same base. The model formulation represents the manuscript’s provability formulation through first-order completeness, and the countable countermodel property justifies the small carrier universe.",
+  "source_digest": "b8cfb210925f8cad3d6bea1108de639d45f38a954a99d5fff60707a1e5c3eecd",
+  "target_id": "proposition"
+}

@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(L=\\{0,1,+,\\cdot,\\leq\\}\\) be the ordered semiring language. Are both \\(\\mathsf{IOpen}+\\mathsf{T}_{x^y}\\) and \\(\\mathsf{IOpen}+\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) universally conservative over \\(\\mathsf{IOpen}\\)?\n\nFor each of these two extensions \\(S\\), is it true that for every \\(m\\ge 0\\) and every quantifier-free \\(L\\)-formula \\(\\theta(v_1,\\ldots,v_m)\\) with all free variables among the displayed variables,",
+      "id": "ordered-semiring-language",
+      "lean_fragment": "  -- Polynomials are sums of monomials, each a list of variable indices.\n  -- Formulas are disjunctions of conjunctions of signed atoms.\n  let Polynomial := List (List ℕ)\n  let Atom := Bool × (Polynomial × Polynomial)\n  let Formula := List (List (Bool × Atom))\n  let polynomialValue {M : Type} (zero one : M) (add mul : M → M → M)\n      (assignment : ℕ → M) (polynomial : Polynomial) : M :=\n    polynomial.foldr\n      (fun monomial sum =>\n        add (monomial.foldr (fun index product => mul (assignment index) product) one) sum)\n      zero\n  let atomValue {M : Type} (zero one : M) (add mul : M → M → M) (le : M → M → Prop)\n      (assignment : ℕ → M) (atom : Atom) : Prop :=\n    let left := polynomialValue zero one add mul assignment atom.2.1\n    let right := polynomialValue zero one add mul assignment atom.2.2\n    if atom.1 then le left right else left = right\n  let formulaValue {M : Type} (zero one : M) (add mul : M → M → M) (le : M → M → Prop)\n      (assignment : ℕ → M) (formula : Formula) : Prop :=\n    ∃ clause ∈ formula, ∀ literal ∈ clause,\n      let truth := atomValue zero one add mul le assignment literal.2\n      if literal.1 then truth else ¬ truth",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The base theory \\(\\mathsf{IOpen}\\) consists of the discretely ordered semiring axioms and the open induction scheme. The semiring axioms give a commutative semiring with identity, a linear order, \\(0<1\\), preservation of strict order by translation and by multiplication by a positive element, \\(x=0\\) or \\(1\\le x\\) for all \\(x\\), and \\(x\\le y\\) exactly when some \\(z\\) satisfies \\(x+z=y\\).",
+      "id": "discretely-ordered-semiring",
+      "lean_fragment": "  let strict {M : Type} (le : M → M → Prop) (x y : M) : Prop :=\n    le x y ∧ ¬ le y x\n  let modelsDOSR {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) : Prop :=\n    (∀ x y z, add x (add y z) = add (add x y) z) ∧\n    (∀ x y, add x y = add y x) ∧\n    (∀ x, add x zero = x) ∧\n    (∀ x y z, mul x (mul y z) = mul (mul x y) z) ∧\n    (∀ x y, mul x y = mul y x) ∧\n    (∀ x, mul x one = x) ∧\n    (∀ x y z, mul x (add y z) = add (mul x y) (mul x z)) ∧\n    (∀ x, le x x) ∧\n    (∀ x y, le x y ∧ le y x → x = y) ∧\n    (∀ x y z, le x y ∧ le y z → le x z) ∧\n    (∀ x y, le x y ∨ le y x) ∧\n    (∀ x y z, strict le x y → strict le (add x z) (add y z)) ∧\n    (∀ x y z, strict le x y ∧ strict le zero z → strict le (mul x z) (mul y z)) ∧\n    strict le zero one ∧\n    (∀ x, x = zero ∨ le one x) ∧\n    (∀ x y, le x y ↔ ∃ z, add x z = y)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every quantifier-free \\(L\\)-formula \\(\\varphi(x,\\bar u)\\), universally close the induction axiom over its parameters.\n\\[\n  \\bigl(\\varphi(0,\\bar u)\\land \\forall x\\,(\\varphi(x,\\bar u)\\to\\varphi(x+1,\\bar u))\\bigr)\n    \\to \\forall x\\,\\varphi(x,\\bar u).\n\\]",
+      "id": "pure-open-induction",
+      "lean_fragment": "  let modelsIOpen {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) : Prop :=\n    modelsDOSR zero one add mul le ∧\n    ∀ (formula : Formula) (params : ℕ → M),\n      let holds (x : M) : Prop :=\n        let assignment : ℕ → M := fun\n          | 0 => x\n          | Nat.succ index => params index\n        formulaValue zero one add mul le assignment formula\n      (holds zero ∧ (∀ x, holds x → holds (add x one))) → ∀ x, holds x",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The expansion adds a total binary exponentiation symbol, written \\(x^y\\), to \\(L\\). The theory \\(\\mathsf{T}_{x^y}\\) consists of the universal closures of the following ten axioms together with \\(\\operatorname{Bern}_1\\).\n\\[\n\\begin{aligned}\n  x^0&=1, & x^1&=x, & 1^x&=1,\\\\\n  x^{y+z}&=x^y x^z, & (xy)^z&=x^z y^z, & (x^y)^z&=x^{yz},\\\\\n  x>1&\\ \\Longrightarrow\\ (y<z\\iff x^y<x^z),\\\\\n  x>0&\\ \\Longrightarrow\\ (y<z\\iff y^x<z^x),\\\\\n  x>0&\\ \\Longrightarrow\\ \\exists y\\, (2^y\\le x<2^{y+1}),\\\\\n  y>0&\\ \\Longrightarrow\\ \\exists z\\, (z^y\\le x<(z+1)^y).\n\\end{aligned}\n\\]",
+      "id": "binary-power-axioms",
+      "lean_fragment": "  let powerAxioms {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) (power : M → M → M) : Prop :=\n    (∀ x, power x zero = one) ∧\n    (∀ x, power x one = x) ∧\n    (∀ x, power one x = one) ∧\n    (∀ x y z, power x (add y z) = mul (power x y) (power x z)) ∧\n    (∀ x y z, power (mul x y) z = mul (power x z) (power y z)) ∧\n    (∀ x y z, power (power x y) z = power x (mul y z)) ∧\n    (∀ x y z, strict le one x → (strict le y z ↔ strict le (power x y) (power x z))) ∧\n    (∀ x y z, strict le zero x → (strict le y z ↔ strict le (power y x) (power z x))) ∧\n    (∀ x, strict le zero x →\n      ∃ y, le (power (add one one) y) x ∧ strict le x (power (add one one) (add y one))) ∧\n    (∀ x y, strict le zero y →\n      ∃ z, le (power z y) x ∧ strict le x (power (add z one) y))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each positive integer \\(n\\), the axiom \\(\\operatorname{Bern}_n\\) is the universal closure of the following implication. The empty product is one. Clear the positive factorial denominators and move negative terms across the inequality to express the axiom in the expanded semiring language.\n\\[\n  (y>0\\land z>0)\\ \\Longrightarrow\\\n  y^x z^n\\ge\\sum_{k=0}^n \\binom{x}{k}(y-z)^k z^{x+n-k},\n  \\qquad \\binom{x}{k}=\\frac{\\prod_{j=0}^{k-1}(x-j)}{k!}.\n\\]",
+      "id": "bernoulli-inequality",
+      "lean_fragment": "  let bernoulli {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) (power : M → M → M) (n : ℕ) : Prop :=\n    let numeral (k : ℕ) : M := (List.replicate k one).foldr add zero\n    -- A pair represents the difference of its two entries.\n    let signedAdd (a b : M × M) : M × M := (add a.1 b.1, add a.2 b.2)\n    let signedMul (a b : M × M) : M × M :=\n      (add (mul a.1 b.1) (mul a.2 b.2), add (mul a.1 b.2) (mul a.2 b.1))\n    ∀ x y z, strict le zero y ∧ strict le zero z →\n      -- Multiply both sides by the positive numeral n factorial.\n      let lhs := mul (numeral (Nat.factorial n)) (mul (power y x) (power z (numeral n)))\n      let summand (k : ℕ) : M × M :=\n        let falling :=\n          (List.range k).foldr (fun j product => signedMul (x, numeral j) product) (one, zero)\n        let differencePower := (List.replicate k (y, z)).foldr signedMul (one, zero)\n        let weight := mul (numeral (Nat.factorial n / Nat.factorial k))\n          (power z (add x (numeral (n - k))))\n        signedMul (weight, zero) (signedMul falling differencePower)\n      let rhs :=\n        (List.range (n + 1)).foldr (fun k sum => signedAdd (summand k) sum) (zero, zero)\n      le rhs.1 (add lhs rhs.2)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\(\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) adds \\(\\operatorname{Bern}_n\\) for every odd positive integer \\(n\\) to \\(\\mathsf{T}_{x^y}\\). The induction scheme in both extensions uses the language \\(L\\).",
+      "id": "extension-axiom-selection",
+      "lean_fragment": "  conservative (fun n => n = 1) ∧ conservative (fun n => n = 1 ∨ Odd n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(L=\\{0,1,+,\\cdot,\\leq\\}\\) be the ordered semiring language. Are both \\(\\mathsf{IOpen}+\\mathsf{T}_{x^y}\\) and \\(\\mathsf{IOpen}+\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) universally conservative over \\(\\mathsf{IOpen}\\)?\n\nFor each of these two extensions \\(S\\), is it true that for every \\(m\\ge 0\\) and every quantifier-free \\(L\\)-formula \\(\\theta(v_1,\\ldots,v_m)\\) with all free variables among the displayed variables,\n\\[\n  S\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta\n  \\quad\\Longrightarrow\\quad\n  \\mathsf{IOpen}\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta?\n\\]",
+      "id": "universal-conservativity",
+      "lean_fragment": "  -- Countable models suffice for semantic consequence in these languages.\n  let conservative (orders : ℕ → Prop) : Prop :=\n    ∀ formula : Formula,\n      (∀ (M : Type) (zero one : M) (add mul : M → M → M) (le : M → M → Prop)\n          (power : M → M → M),\n        modelsIOpen zero one add mul le →\n        powerAxioms zero one add mul le power →\n        (∀ n, orders n → bernoulli zero one add mul le power n) →\n        ∀ assignment, formulaValue zero one add mul le assignment formula) →\n      ∀ (M : Type) (zero one : M) (add mul : M → M → M) (le : M → M → Prop),\n        modelsIOpen zero one add mul le →\n        ∀ assignment, formulaValue zero one add mul le assignment formula\n  conservative (fun n => n = 1) ∧ conservative (fun n => n = 1 ∨ Odd n)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-df123c81b7c194074cdcee744c25b3cd40620b2c",
+  "reading": {
+    "en": {
+      "contribution": "The formalization states both conservativity claims as implications between universal consequences of the expanded theories and universal consequences of open induction. It encodes pure quantifier-free formulas and retains the full axiom schemes of the two extensions.",
+      "credit": "Konstantin Kovalyov posed Question Five dot Two in the first arXiv version of his 2026 paper on real exponential fields and integer parts closed under binary powers. He cites Emil Jeřábek’s work on exponential integer parts as motivation.",
+      "motivation": "An exponentiation extension can change what weak arithmetic proves. Kovalyov asks whether either of two binary exponentiation axiom systems yields new universal consequences in the original ordered semiring language.",
+      "statement": "Let \\(L=\\{0,1,+,\\cdot,\\leq\\}\\) be the ordered semiring language. Are both \\(\\mathsf{IOpen}+\\mathsf{T}_{x^y}\\) and \\(\\mathsf{IOpen}+\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) universally conservative over \\(\\mathsf{IOpen}\\)?\n\nFor each of these two extensions \\(S\\), is it true that for every \\(m\\ge 0\\) and every quantifier-free \\(L\\)-formula \\(\\theta(v_1,\\ldots,v_m)\\) with all free variables among the displayed variables,\n\\[\n  S\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta\n  \\quad\\Longrightarrow\\quad\n  \\mathsf{IOpen}\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta?\n\\]",
+      "title": "Universal conservativity of exponentiation extensions of open induction"
+    },
+    "zh": {
+      "contribution": "形式化将两项全称保守性分别写为由扩展理论的全称模型后果推出开归纳的全称模型后果，编码纯有序半环语言的无量词公式，并保留两种扩展的完整公理模式。",
+      "credit": "Konstantin Kovalyov 在二〇二六年关于实指数域及幂封闭整数部分的论文第一版中提出问题五点二，并引用 Emil Jeřábek 关于指数整数部分的工作说明提问动机。",
+      "motivation": "加入幂运算可能改变弱算术理论能证明的句子。Kovalyov 问两套二元幂运算公理是否分别会在原来的有序半环语言中产生新的全称推论。",
+      "statement": "令 \\(L=\\{0,1,+,\\cdot,\\leq\\}\\) 为有序半环语言。理论 \\(\\mathsf{IOpen}+\\mathsf{T}_{x^y}\\) 和 \\(\\mathsf{IOpen}+\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) 是否都对 \\(\\mathsf{IOpen}\\) 全称保守？\n\n对于这两个扩展中的每一个 \\(S\\)，是否对任意 \\(m\\ge 0\\) 以及自由变元均在所列变元中的任意无量词 \\(L\\) 公式 \\(\\theta(v_1,\\ldots,v_m)\\)，都有\n\\[\n  S\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta\n  \\quad\\Longrightarrow\\quad\n  \\mathsf{IOpen}\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta?\n\\]",
+      "title": "开归纳的幂运算扩展的全称保守性"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-165809-B176-UniversalConservativityOfOpenInductionWithExponentiation",
+  "review_scope": {
+    "boundary_cases": "The sentence may have an empty universal prefix. Power axioms include exponent zero and one, the root bound includes zero radicand, and the Bernoulli implication allows zero exponent and equal positive bases.",
+    "correspondence": {
+      "conclusion": "For each extension, every sentence with a finite universal prefix and a pure quantifier-free matrix that holds in all expansion models must hold in all base models. The target conjoins the two implications.",
+      "correspondence": "Semiring terms normalize to natural-coefficient polynomials and quantifier-free formulas admit signed disjunctive normal form. Soundness, completeness, and a countable countermodel suffice to relate the semantic and syntactic formulations.",
+      "definitions": "The source language and the definitions of discretely ordered semirings, open induction, and the two exponentiation theories are realized by the formula interpretation, the semiring and induction predicates, and the two power axiom selections.",
+      "hypotheses": "Model hypotheses require a discretely ordered semiring satisfying pure open induction, with a total binary power operation satisfying the ten power axioms and the corresponding Bernoulli scheme on the extension side.",
+      "reviewer": "site-review-mnFmJlVBrY8H1zoljQFkEVy7exeUQPSMI3Y30wX_x_M",
+      "scope": "This is the full numbered question of Konstantin Kovalyov. Its two conjuncts concern nested axiom systems and the same pure language. The neighboring finite-fragment inequality belongs to Question Five dot Four.",
+      "source_statement": "Section Five explicitly asks whether each of the two exponentiation extensions is universally conservative over open induction. The manuscript states both parts and spells out the implication for an arbitrary universal sentence."
+    },
+    "dependencies": "The correspondence uses polynomial normalization, propositional normal forms, the ordered difference ring for sign bookkeeping, and first-order soundness and completeness in countable languages.",
+    "domains": "Variables and induction parameters range over the whole discretely ordered semiring. Power is an arbitrary total binary operation subject to the axioms, with positivity or strictness imposed exactly where the source imposes it.",
+    "nonvacuity": "The natural numbers with ordinary power give a model of both extensions. The source describes induction in the power language as a way to establish the odd-degree Bernoulli axioms, and the usual integer-floor witnesses satisfy the two existence axioms.",
+    "preparer": "site-publication-df123c81b7c194074cdcee744c25b3cd40620b2c",
+    "reviewer": "site-review-mnFmJlVBrY8H1zoljQFkEVy7exeUQPSMI3Y30wX_x_M",
+    "source_sha256": "b8cfb210925f8cad3d6bea1108de639d45f38a954a99d5fff60707a1e5c3eecd",
+    "target_digest": "b6ebeed42646464d032ab30c79fe53923783b3c497f2cc118007099737f4188f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Konstantin Kovalyov"
+    ],
+    "locator": "Section Five, Question Five dot Two",
+    "path": "README.md",
+    "prior_credit": "Konstantin Kovalyov posed this question. He cites Emil Jeřábek’s work on exponential integer parts as motivation.",
+    "revision": "df123c81b7c194074cdcee744c25b3cd40620b2c",
+    "sha256": "b8cfb210925f8cad3d6bea1108de639d45f38a954a99d5fff60707a1e5c3eecd"
+  },
+  "source_digest": "b8cfb210925f8cad3d6bea1108de639d45f38a954a99d5fff60707a1e5c3eecd",
+  "sources": {
+    "README.md": {
+      "sha256": "b8cfb210925f8cad3d6bea1108de639d45f38a954a99d5fff60707a1e5c3eecd"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  -- Polynomials are sums of monomials, each a list of variable indices.\n  -- Formulas are disjunctions of conjunctions of signed atoms.\n  let Polynomial := List (List ℕ)\n  let Atom := Bool × (Polynomial × Polynomial)\n  let Formula := List (List (Bool × Atom))\n  let polynomialValue {M : Type} (zero one : M) (add mul : M → M → M)\n      (assignment : ℕ → M) (polynomial : Polynomial) : M :=\n    polynomial.foldr\n      (fun monomial sum =>\n        add (monomial.foldr (fun index product => mul (assignment index) product) one) sum)\n      zero\n  let atomValue {M : Type} (zero one : M) (add mul : M → M → M) (le : M → M → Prop)\n      (assignment : ℕ → M) (atom : Atom) : Prop :=\n    let left := polynomialValue zero one add mul assignment atom.2.1\n    let right := polynomialValue zero one add mul assignment atom.2.2\n    if atom.1 then le left right else left = right\n  let formulaValue {M : Type} (zero one : M) (add mul : M → M → M) (le : M → M → Prop)\n      (assignment : ℕ → M) (formula : Formula) : Prop :=\n    ∃ clause ∈ formula, ∀ literal ∈ clause,\n      let truth := atomValue zero one add mul le assignment literal.2\n      if literal.1 then truth else ¬ truth\n  let strict {M : Type} (le : M → M → Prop) (x y : M) : Prop :=\n    le x y ∧ ¬ le y x\n  let modelsDOSR {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) : Prop :=\n    (∀ x y z, add x (add y z) = add (add x y) z) ∧\n    (∀ x y, add x y = add y x) ∧\n    (∀ x, add x zero = x) ∧\n    (∀ x y z, mul x (mul y z) = mul (mul x y) z) ∧\n    (∀ x y, mul x y = mul y x) ∧\n    (∀ x, mul x one = x) ∧\n    (∀ x y z, mul x (add y z) = add (mul x y) (mul x z)) ∧\n    (∀ x, le x x) ∧\n    (∀ x y, le x y ∧ le y x → x = y) ∧\n    (∀ x y z, le x y ∧ le y z → le x z) ∧\n    (∀ x y, le x y ∨ le y x) ∧\n    (∀ x y z, strict le x y → strict le (add x z) (add y z)) ∧\n    (∀ x y z, strict le x y ∧ strict le zero z → strict le (mul x z) (mul y z)) ∧\n    strict le zero one ∧\n    (∀ x, x = zero ∨ le one x) ∧\n    (∀ x y, le x y ↔ ∃ z, add x z = y)\n  let modelsIOpen {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) : Prop :=\n    modelsDOSR zero one add mul le ∧\n    ∀ (formula : Formula) (params : ℕ → M),\n      let holds (x : M) : Prop :=\n        let assignment : ℕ → M := fun\n          | 0 => x\n          | Nat.succ index => params index\n        formulaValue zero one add mul le assignment formula\n      (holds zero ∧ (∀ x, holds x → holds (add x one))) → ∀ x, holds x\n  let powerAxioms {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) (power : M → M → M) : Prop :=\n    (∀ x, power x zero = one) ∧\n    (∀ x, power x one = x) ∧\n    (∀ x, power one x = one) ∧\n    (∀ x y z, power x (add y z) = mul (power x y) (power x z)) ∧\n    (∀ x y z, power (mul x y) z = mul (power x z) (power y z)) ∧\n    (∀ x y z, power (power x y) z = power x (mul y z)) ∧\n    (∀ x y z, strict le one x → (strict le y z ↔ strict le (power x y) (power x z))) ∧\n    (∀ x y z, strict le zero x → (strict le y z ↔ strict le (power y x) (power z x))) ∧\n    (∀ x, strict le zero x →\n      ∃ y, le (power (add one one) y) x ∧ strict le x (power (add one one) (add y one))) ∧\n    (∀ x y, strict le zero y →\n      ∃ z, le (power z y) x ∧ strict le x (power (add z one) y))\n  let bernoulli {M : Type} (zero one : M) (add mul : M → M → M)\n      (le : M → M → Prop) (power : M → M → M) (n : ℕ) : Prop :=\n    let numeral (k : ℕ) : M := (List.replicate k one).foldr add zero\n    -- A pair represents the difference of its two entries.\n    let signedAdd (a b : M × M) : M × M := (add a.1 b.1, add a.2 b.2)\n    let signedMul (a b : M × M) : M × M :=\n      (add (mul a.1 b.1) (mul a.2 b.2), add (mul a.1 b.2) (mul a.2 b.1))\n    ∀ x y z, strict le zero y ∧ strict le zero z →\n      -- Multiply both sides by the positive numeral n factorial.\n      let lhs := mul (numeral (Nat.factorial n)) (mul (power y x) (power z (numeral n)))\n      let summand (k : ℕ) : M × M :=\n        let falling :=\n          (List.range k).foldr (fun j product => signedMul (x, numeral j) product) (one, zero)\n        let differencePower := (List.replicate k (y, z)).foldr signedMul (one, zero)\n        let weight := mul (numeral (Nat.factorial n / Nat.factorial k))\n          (power z (add x (numeral (n - k))))\n        signedMul (weight, zero) (signedMul falling differencePower)\n      let rhs :=\n        (List.range (n + 1)).foldr (fun k sum => signedAdd (summand k) sum) (zero, zero)\n      le rhs.1 (add lhs rhs.2)\n  -- Countable models suffice for semantic consequence in these languages.\n  let conservative (orders : ℕ → Prop) : Prop :=\n    ∀ formula : Formula,\n      (∀ (M : Type) (zero one : M) (add mul : M → M → M) (le : M → M → Prop)\n          (power : M → M → M),\n        modelsIOpen zero one add mul le →\n        powerAxioms zero one add mul le power →\n        (∀ n, orders n → bernoulli zero one add mul le power n) →\n        ∀ assignment, formulaValue zero one add mul le assignment formula) →\n      ∀ (M : Type) (zero one : M) (add mul : M → M → M) (le : M → M → Prop),\n        modelsIOpen zero one add mul le →\n        ∀ assignment, formulaValue zero one add mul le assignment formula\n  conservative (fun n => n = 1) ∧ conservative (fun n => n = 1 ∨ Odd n)\n",
+    "state": "preparing",
+    "target_digest": "b6ebeed42646464d032ab30c79fe53923783b3c497f2cc118007099737f4188f"
+  },
+  "target_id": "proposition"
+}
