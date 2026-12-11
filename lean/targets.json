@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-165809-B176-UniversalConservativityOfOpenInductionWithExponentiation",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(L=\\{0,1,+,\\cdot,\\leq\\}\\) be the ordered semiring language. Are both \\(\\mathsf{IOpen}+\\mathsf{T}_{x^y}\\) and \\(\\mathsf{IOpen}+\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) universally conservative over \\(\\mathsf{IOpen}\\)?\n\nFor each of these two extensions \\(S\\), is it true that for every \\(m\\ge 0\\) and every quantifier-free \\(L\\)-formula \\(\\theta(v_1,\\ldots,v_m)\\) with all free variables among the displayed variables,\n\\[\n  S\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta\n  \\quad\\Longrightarrow\\quad\n  \\mathsf{IOpen}\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta?\n\\]",
+          "title": "Universal conservativity of exponentiation extensions of open induction",
+          "value": "Determines whether the two systems of axioms for binary exponentiation yield new universal consequences in the ordered semiring language of open induction."
+        },
+        "zh": {
+          "statement": "令 \\(L=\\{0,1,+,\\cdot,\\leq\\}\\) 为有序半环语言。理论 \\(\\mathsf{IOpen}+\\mathsf{T}_{x^y}\\) 和 \\(\\mathsf{IOpen}+\\mathsf{T}^{\\mathrm{gen}}_{x^y}\\) 是否都对 \\(\\mathsf{IOpen}\\) 全称保守？\n\n对于这两个扩展中的每一个 \\(S\\)，是否对任意 \\(m\\ge 0\\) 以及自由变元均在所列变元中的任意无量词 \\(L\\) 公式 \\(\\theta(v_1,\\ldots,v_m)\\)，都有\n\\[\n  S\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta\n  \\quad\\Longrightarrow\\quad\n  \\mathsf{IOpen}\\vdash \\forall v_1\\cdots\\forall v_m\\,\\theta?\n\\]",
+          "title": "开归纳的幂运算扩展的全称保守性",
+          "value": "判定两套二元幂运算公理是否会在开归纳的有序半环语言中产生新的全称推论。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Konstantin Kovalyov"
+        ],
+        "locator": "Section Five, Question Five dot Two",
+        "path": "README.md",
+        "prior_credit": "Konstantin Kovalyov posed this question. He cites Emil Jeřábek’s work on exponential integer parts as motivation.",
+        "revision": "df123c81b7c194074cdcee744c25b3cd40620b2c",
+        "sha256": "b8cfb210925f8cad3d6bea1108de639d45f38a954a99d5fff60707a1e5c3eecd"
+      },
+      "state": "preparing",
+      "target_digest": "b6ebeed42646464d032ab30c79fe53923783b3c497f2cc118007099737f4188f"
+    }
+  }
 }
